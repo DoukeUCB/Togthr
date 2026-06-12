@@ -6,7 +6,7 @@ Este proyecto se desarrolló como proyecto final para la asignatura **Tecnologí
 
 ---
 
-## 📁 Estructura del Proyecto (Monorepositorio)
+## Estructura del Proyecto (Monorepositorio)
 
 El repositorio está dividido en dos partes principales:
 - **/frontend**: Aplicación cliente construida con **React, TypeScript, React Router, Axios, Context API y CSS Vanilla**.
@@ -14,7 +14,7 @@ El repositorio está dividido en dos partes principales:
 
 ---
 
-## 🚀 Guía de Inicio Rápido
+## Guía de Inicio Rápido
 
 ### Requisitos Previos
 1. Tener instalado [Node.js](https://nodejs.org/).
@@ -55,30 +55,7 @@ El repositorio está dividido en dos partes principales:
    ```
    *La aplicación se levantará en: `http://localhost:5173`.*
 
----
-
-## 🔑 Credenciales de Prueba (Generadas por el Seeder)
-
-Una vez ejecutado `npm run seed`, puedes ingresar inmediatamente con las siguientes cuentas:
-
-### 1. Rol: Administrador
-- **Correo**: `admin@togthr.com`
-- **Contraseña**: `admin123`
-- **Permisos**: Acceso al panel de administración para eliminar publicaciones y realizar el borrado lógico de cuentas críticas.
-
-### 2. Rol: Usuario Regular (Buen Comportamiento)
-- **Correo**: `carlos@togthr.com`
-- **Contraseña**: `user123`
-- **Permisos**: Ver publicaciones, dar likes, comentar, reportar y realizar el CRUD de sus propios posts y cuenta personal.
-
-### 3. Rol: Usuario Regular (Elegible para Suspensión)
-- **Correo**: `spammer@togthr.com`
-- **Contraseña**: `user123`
-- **Estado**: Tiene 10 reportes distribuidos en 3 posts distintos. Al iniciar sesión como Administrador, este usuario figurará como "Crítico (Infracción)" y podrás suspender su cuenta. Una vez suspendida, esta cuenta ya no podrá iniciar sesión.
-
----
-
-## 🛠️ Detalle de las Reglas de Negocio Implementadas
+## Detalle de las Reglas de Negocio Implementadas
 
 - **CRUD de Cuenta**: El usuario puede registrarse (Create), ver su perfil (Read), editar sus datos o contraseña (Update), y eliminar su propia cuenta (Delete - lo cual borra en cascada todas sus publicaciones).
 - **CRUD de Publicaciones**: Un usuario solo puede editar y eliminar las publicaciones que le pertenecen. La validación se hace tanto en la interfaz (botones invisibles para otros usuarios) como en la API de forma segura mediante el token JWT.
