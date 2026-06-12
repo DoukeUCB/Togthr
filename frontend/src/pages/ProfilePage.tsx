@@ -23,6 +23,13 @@ export const ProfilePage: React.FC = () => {
   
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
+
+  const [editingPost, setEditingPost] = useState<Post | null>(null);
+  const [editCaption, setEditCaption] = useState('');
+  const [editCodeContent, setEditCodeContent] = useState('');
+  const [editLanguage, setEditLanguage] = useState('');
+  const [editError, setEditError] = useState<string | null>(null);
+  const [isUpdating, setIsUpdating] = useState(false);
   
   const [editForm, setEditForm] = useState({
     username: '',
@@ -200,6 +207,49 @@ export const ProfilePage: React.FC = () => {
       } catch (err) {
         console.error(err);
       }
+    }
+  };
+
+  const handleOpenEdit = (post: Post) => {
+    setEditingPost(post);
+    setEditCaption(post.caption);
+    setEditCodeContent(post.codeContent || '');
+    setEditLanguage(post.codeLanguage || '');
+    setEditError(null);
+  };
+
+  const handleUpdateSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPost) return;
+
+    if (!editCaption.trim()) {
+      setEditError('La descripción es obligatoria.');
+      return;
+    }
+
+    setIsUpdating(true);
+    setEditError(null);
+
+    try {
+      const updatedData: Partial<Post> = {
+        caption: editCaption,
+      };
+
+      if (editingPost.type === 'code') {
+        updatedData.codeContent = editCodeContent;
+        updatedData.codeLanguage = editLanguage;
+      }
+
+      const updated = await postService.updatePost(editingPost.id, updatedData);
+      setUserPosts(prev => prev.map(p => p.id === editingPost.id ? { ...p, ...updated } : p));
+      if (selectedPost?.id === editingPost.id) {
+        setSelectedPost({ ...selectedPost, ...updated });
+      }
+      setEditingPost(null);
+    } catch (err: any) {
+      setEditError(err.response?.data?.message || 'Error al actualizar la publicación.');
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -462,7 +512,71 @@ export const ProfilePage: React.FC = () => {
               onLike={handleLike}
               onReport={handleReport}
               onDelete={handleDeletePost}
+              onEdit={handleOpenEdit}
             />
+          </div>
+        </div>
+      )}
+
+      {editingPost && (
+        <div className="modal-backdrop">
+          <div className="modal-content glass-card">
+            <h3>Editar Publicación</h3>
+            {editError && (
+              <div className="api-error-banner">
+                <AlertCircle size={18} />
+                <span>{editError}</span>
+              </div>
+            )}
+            <form onSubmit={handleUpdateSubmit}>
+              <div className="form-group">
+                <label className="form-label" htmlFor="edit-caption-textarea">Descripción</label>
+                <textarea
+                  id="edit-caption-textarea"
+                  className="form-input"
+                  rows={3}
+                  value={editCaption}
+                  onChange={(e) => setEditCaption(e.target.value)}
+                  required
+                />
+              </div>
+
+              {editingPost.type === 'code' && (
+                <>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="edit-lang-input">Lenguaje del Código</label>
+                    <input
+                      id="edit-lang-input"
+                      type="text"
+                      className="form-input"
+                      value={editLanguage}
+                      onChange={(e) => setEditLanguage(e.target.value)}
+                      placeholder="javascript, typescript, python..."
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label" htmlFor="edit-code-textarea">Código</label>
+                    <textarea
+                      id="edit-code-textarea"
+                      className="form-input font-mono"
+                      rows={8}
+                      value={editCodeContent}
+                      onChange={(e) => setEditCodeContent(e.target.value)}
+                      required
+                    />
+                  </div>
+                </>
+              )}
+
+              <div className="modal-buttons">
+                <button type="button" className="btn btn-secondary" onClick={() => setEditingPost(null)} disabled={isUpdating}>
+                  Cancelar
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={isUpdating}>
+                  {isUpdating ? 'Actualizando...' : 'Guardar Cambios'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

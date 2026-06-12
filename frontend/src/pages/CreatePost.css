@@ -5,7 +5,11 @@
 }
 
 .create-post-card {
-  padding: 2.5rem;
+  padding: 1.5rem;
+  box-shadow: none;
+  border: none;
+  background: none;
+  backdrop-filter: none;
 }
 
 .create-post-card h2 {
@@ -40,7 +44,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.75rem;
+  padding: 0.5rem;
   border-radius: 8px;
   background: none;
   border: none;
@@ -49,6 +53,10 @@
   font-weight: 600;
   font-size: 0.9rem;
   transition: all var(--transition-fast);
+}
+
+.type-tab span {
+  display: none;
 }
 
 .type-tab:hover {
@@ -88,20 +96,23 @@
   display: block;
 }
 
-@media (max-width: 480px) {
+/* Tablet (min-width: 30rem) */
+@media (min-width: 30rem) {
   .create-post-card {
-    padding: 1.5rem;
-    box-shadow: none;
-    border: none;
-    background: none;
-    backdrop-filter: none;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 2.5rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
   }
-  
+
   .type-tab span {
-    display: none;
+    display: inline;
   }
-  
+
   .type-tab {
-    padding: 0.5rem;
+    padding: 0.75rem;
   }
 }

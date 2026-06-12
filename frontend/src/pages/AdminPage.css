@@ -1,7 +1,7 @@
 .admin-container {
   max-width: 935px;
   margin: 0 auto;
-  padding: 1.5rem 0;
+  padding: 1.5rem 0.5rem;
 }
 
 .admin-header {
@@ -26,8 +26,8 @@
 /* Stats Cards */
 .admin-stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: 1fr;
+  gap: 1rem;
   margin-bottom: 2.5rem;
 }
 
@@ -379,9 +379,26 @@
   50% { opacity: 1; box-shadow: 0 0 10px rgba(245, 158, 11, 0.3); }
 }
 
-@media (max-width: 768px) {
+/* Tablet (min-width: 48rem) */
+@media (min-width: 48rem) {
+  .admin-container {
+    padding: 1.5rem 0;
+  }
+
   .admin-stats-grid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+/* Desktop (min-width: 64rem) */
+@media (min-width: 64rem) {
+  .reported-post-card {
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  }
+
+  .reported-post-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
   }
 }

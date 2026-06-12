@@ -7,15 +7,16 @@
 
 .content-wrapper {
   flex: 1;
-  margin-left: var(--navbar-width);
-  padding: 2rem;
+  margin-left: 0;
+  padding: 1rem;
+  padding-bottom: 5.5rem;
   min-height: 100vh;
 }
 
-@media (max-width: 768px) {
+@media (min-width: 48rem) {
   .content-wrapper {
-    margin-left: 0;
-    padding: 1rem;
-    padding-bottom: 5.5rem;
+    margin-left: var(--navbar-width);
+    padding: 2rem;
+    padding-bottom: 2rem;
   }
 }
