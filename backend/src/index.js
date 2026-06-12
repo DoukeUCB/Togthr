@@ -6,7 +6,6 @@ dotenv.config();
 
 const PORT = process.env.PORT || 5000;
 
-// Conectar a la Base de Datos e iniciar el servidor
 const startServer = async () => {
   try {
     await connectDB();

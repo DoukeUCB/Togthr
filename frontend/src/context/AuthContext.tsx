@@ -35,7 +35,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setToken(storedToken);
     } catch (error) {
       console.error("Verification of JWT token failed:", error);
-      // Limpia sesión si el token no es válido o expiró
       authService.logout();
       setUser(null);
       setToken(null);

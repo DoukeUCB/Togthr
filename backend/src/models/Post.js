@@ -30,7 +30,6 @@ const postSchema = new mongoose.Schema(
     },
     contentUrl: {
       type: String,
-      // Obligatorio para fotos o videos
       validate: {
         validator: function (v) {
           if (this.type === 'photo' || this.type === 'video') {

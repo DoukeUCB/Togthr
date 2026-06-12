@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSEO } from '../hooks/useSEO';
@@ -7,8 +7,14 @@ import { Code, UserPlus, AlertCircle, Camera } from 'lucide-react';
 import './AuthPage.css';
 
 export const RegisterPage: React.FC = () => {
-  const { register } = useAuth();
+  const { register, user } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (user) {
+      navigate('/feed');
+    }
+  }, [user, navigate]);
 
   const [formData, setFormData] = useState({
     username: '',
@@ -87,10 +93,9 @@ export const RegisterPage: React.FC = () => {
 
     let finalAvatarUrl = '';
 
-    // Subir avatar a Cloudflare R2 primero
     if (avatarFile) {
       try {
-        finalAvatarUrl = await uploadService.uploadFile(avatarFile);
+        finalAvatarUrl = await uploadService.uploadAvatar(avatarFile);
       } catch (err: any) {
         console.error('Avatar upload failed:', err);
         setApiError(err.response?.data?.message || 'Error al subir la foto de perfil al almacenamiento.');
@@ -124,7 +129,6 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <div className="auth-page-container page-fade">
-      {/* Branding side */}
       <div className="auth-brand-side">
         <div className="brand-overlay"></div>
         <div className="brand-content">
@@ -136,7 +140,6 @@ export const RegisterPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Form side */}
       <div className="auth-form-side">
         <div className="auth-form-card glass-card scrollable-form">
           <div className="form-header">
@@ -152,7 +155,6 @@ export const RegisterPage: React.FC = () => {
           )}
 
           <form onSubmit={handleSubmit} noValidate>
-            {/* Avatar Upload Field */}
             <div className="form-group avatar-upload-group text-center">
               <label className="form-label text-center">Foto de perfil</label>
               <div className="avatar-picker-wrapper">

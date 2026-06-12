@@ -12,11 +12,9 @@ export const FeedPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   
-  // Search and Filter State
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState<'all' | 'photo' | 'video' | 'code'>('all');
   
-  // Edit State
   const [editingPost, setEditingPost] = useState<Post | null>(null);
   const [editCaption, setEditCaption] = useState('');
   const [editCodeContent, setEditCodeContent] = useState('');
@@ -34,7 +32,6 @@ export const FeedPage: React.FC = () => {
     setError(null);
     try {
       const data = await postService.getAllPosts();
-      // Sort by newest first
       const sorted = data.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
       setPosts(sorted);
       setFilteredPosts(sorted);
@@ -50,16 +47,13 @@ export const FeedPage: React.FC = () => {
     fetchPosts();
   }, []);
 
-  // Handle Search and Filter changes
   useEffect(() => {
     let result = posts;
 
-    // Filter by type
     if (selectedType !== 'all') {
       result = result.filter(post => post.type === selectedType);
     }
 
-    // Filter by search term
     if (searchTerm.trim() !== '') {
       const query = searchTerm.toLowerCase();
       result = result.filter(post => 
@@ -84,7 +78,6 @@ export const FeedPage: React.FC = () => {
   const handleReport = async (postId: string, reason: string) => {
     try {
       await postService.reportPost(postId, reason);
-      // Remove reported post from this user's view (standard social network policy)
       setPosts(prev => prev.filter(p => p.id !== postId));
     } catch (err) {
       console.error('Error reporting post:', err);
@@ -144,7 +137,6 @@ export const FeedPage: React.FC = () => {
 
   return (
     <div className="feed-container page-fade">
-      {/* Feed Header */}
       <div className="feed-header-section">
         <h1>Explorar</h1>
         <button className="refresh-btn" onClick={fetchPosts} title="Actualizar feed" disabled={loading}>
@@ -152,7 +144,6 @@ export const FeedPage: React.FC = () => {
         </button>
       </div>
 
-      {/* Search and Filters */}
       <div className="search-filter-container glass-card">
         <div className="search-box">
           <Search size={18} className="search-icon" />
@@ -193,7 +184,6 @@ export const FeedPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Feed */}
       {loading ? (
         <div className="feed-loading">
           <div className="spinner"></div>
@@ -227,7 +217,6 @@ export const FeedPage: React.FC = () => {
         </div>
       )}
 
-      {/* Edit Modal */}
       {editingPost && (
         <div className="modal-backdrop">
           <div className="modal-content glass-card">

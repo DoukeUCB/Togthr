@@ -19,11 +19,9 @@ export const AdminPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   
-  // Tabs and Search
   const [activeTab, setActiveTab] = useState<'reports' | 'users'>('reports');
   const [userSearchTerm, setUserSearchTerm] = useState('');
   
-  // Action status
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
   useSEO({
@@ -51,20 +49,14 @@ export const AdminPage: React.FC = () => {
     loadAdminData();
   }, []);
 
-  // Calculate report metrics per user to evaluate the suspension rule:
-  // "borrado logico de las cuentas si se llega a 10 reportes, en mas de 2 posts"
   const getUserReportStats = (): UserReportStats[] => {
     return users.map(user => {
-      // Find all posts belonging to this user
       const userOwnedPosts = reportedPosts.filter(post => post.userId === user.id);
       
-      // Calculate how many different posts of theirs have been reported
       const reportedPostsCount = userOwnedPosts.filter(post => post.reports && post.reports.length > 0).length;
       
-      // Calculate total count of reports across all their posts
       const totalReports = userOwnedPosts.reduce((sum, post) => sum + (post.reports?.length || 0), 0);
       
-      // Suspension rule: totalReports >= 10 AND reportedPostsCount > 2
       const eligibleForSuspension = totalReports >= 10 && reportedPostsCount > 2;
 
       return {
@@ -98,6 +90,19 @@ export const AdminPage: React.FC = () => {
       } catch (err) {
         console.error(err);
         alert('Error al suspender la cuenta del usuario.');
+      }
+    }
+  };
+
+  const handleUnsuspendUser = async (userId: string, username: string) => {
+    if (window.confirm(`¿Estás seguro de que deseas reactivar (quitar la suspensión de) la cuenta de @${username}?`)) {
+      try {
+        await userService.unsuspendUser(userId);
+        setUsers(prev => prev.map(u => u.id === userId ? { ...u, isSuspended: false } : u));
+        showActionSuccess(`La cuenta de @${username} ha sido reactivada.`);
+      } catch (err) {
+        console.error(err);
+        alert('Error al reactivar la cuenta del usuario.');
       }
     }
   };
@@ -137,20 +142,17 @@ export const AdminPage: React.FC = () => {
     );
   }
 
-  // General Metrics
   const activeUsersCount = users.filter(u => !u.isSuspended).length;
   const suspendedUsersCount = users.filter(u => u.isSuspended).length;
   const totalReportsCount = reportedPosts.reduce((sum, p) => sum + (p.reports?.length || 0), 0);
 
   return (
     <div className="admin-container page-fade">
-      {/* Title */}
       <div className="admin-header">
         <h1><ShieldAlert /> Panel de Control Administrativo</h1>
         <p>Gestión de contenido reportado, cuentas e infracciones de las normas de la comunidad.</p>
       </div>
 
-      {/* Stats Cards */}
       <div className="admin-stats-grid">
         <div className="stat-card glass-card">
           <div className="stat-icon users-icon"><Users size={20} /></div>
@@ -177,7 +179,6 @@ export const AdminPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Success feedback */}
       {actionSuccess && (
         <div className="success-banner">
           <CheckCircle size={18} />
@@ -185,7 +186,6 @@ export const AdminPage: React.FC = () => {
         </div>
       )}
 
-      {/* Tab Selectors */}
       <div className="admin-tabs">
         <button 
           className={`admin-tab-btn ${activeTab === 'reports' ? 'active' : ''}`}
@@ -201,7 +201,6 @@ export const AdminPage: React.FC = () => {
         </button>
       </div>
 
-      {/* Tab Contents */}
       {activeTab === 'reports' ? (
         <div className="admin-tab-content">
           {reportedPosts.length === 0 ? (
@@ -251,7 +250,6 @@ export const AdminPage: React.FC = () => {
         </div>
       ) : (
         <div className="admin-tab-content">
-          {/* User Search */}
           <div className="search-box admin-search">
             <Search size={18} className="search-icon" />
             <input 
@@ -309,7 +307,12 @@ export const AdminPage: React.FC = () => {
                     </td>
                     <td>
                       {item.user.isSuspended ? (
-                        <span className="action-done">Ninguna</span>
+                        <button 
+                          className="btn btn-sm btn-success"
+                          onClick={() => handleUnsuspendUser(item.user.id, item.user.username)}
+                        >
+                          Activar
+                        </button>
                       ) : item.user.role === 'Administrador' ? (
                         <span className="action-restricted">Protegido</span>
                       ) : (

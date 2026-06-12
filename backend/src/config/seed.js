@@ -10,24 +10,21 @@ const seedData = async () => {
   try {
     await connectDB();
 
-    // Limpiar datos existentes
     await User.deleteMany({});
     await Post.deleteMany({});
     console.log('Base de datos limpiada con éxito.');
 
-    // Crear Administrador
     const admin = new User({
       username: 'admin',
       email: 'admin@togthr.com',
       fullName: 'Administrador General',
-      password: 'admin123', // Se hashea en pre-save
+      password: 'admin123',
       role: 'Administrador',
       avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&h=150&q=80',
       bio: 'Cuenta oficial de administración para moderación de contenido y soporte técnico.',
     });
     await admin.save();
 
-    // Crear Usuario A (Buen comportamiento)
     const userA = new User({
       username: 'carlos_dev',
       email: 'carlos@togthr.com',
@@ -35,11 +32,10 @@ const seedData = async () => {
       password: 'user123',
       role: 'Usuario',
       avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&h=150&q=80',
-      bio: 'Desarrollador Full Stack. Apasionado por React, Node y el buen café ☕.',
+      bio: 'Desarrollador Full Stack. Apasionado por React, Node y el buen café.',
     });
     await userA.save();
 
-    // Crear Usuario B (Usuario infractor para pruebas de suspensión)
     const userB = new User({
       username: 'spammer_99',
       email: 'spammer@togthr.com',
@@ -51,7 +47,6 @@ const seedData = async () => {
     });
     await userB.save();
 
-    // Crear posts de Carlos (Normales)
     await Post.create({
       userId: userA._id,
       type: 'photo',
@@ -69,10 +64,6 @@ const seedData = async () => {
       likes: [userB._id],
     });
 
-    // Crear posts reportados para John Doe (User B) para detonar la regla de negocio.
-    // La regla dice: suspensión elegible si totalReports >= 10 en más de 2 posts (mínimo 3 posts).
-    
-    // Post B1: 4 reportes
     await Post.create({
       userId: userB._id,
       type: 'photo',
@@ -87,7 +78,6 @@ const seedData = async () => {
       ],
     });
 
-    // Post B2: 3 reportes
     await Post.create({
       userId: userB._id,
       type: 'video',
@@ -101,8 +91,6 @@ const seedData = async () => {
       ],
     });
 
-    // Post B3: 3 reportes
-    // Total reportes acumulados = 4 + 3 + 3 = 10 reportes en 3 posts distintos (Cumple criterio)
     await Post.create({
       userId: userB._id,
       type: 'code',

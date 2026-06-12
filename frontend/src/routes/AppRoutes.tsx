@@ -2,7 +2,6 @@ import { Routes, Route } from 'react-router-dom';
 import { MainLayout } from '../layouts/MainLayout';
 import { ProtectedRoute } from '../components/ProtectedRoute';
 
-// Páginas
 import { LandingPage } from '../pages/LandingPage';
 import { LoginPage } from '../pages/LoginPage';
 import { RegisterPage } from '../pages/RegisterPage';
@@ -16,13 +15,11 @@ import { NotFoundPage } from '../pages/NotFoundPage';
 export const AppRoutes: React.FC = () => {
   return (
     <Routes>
-      {/* Rutas Públicas */}
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
-      {/* Rutas Privadas Comunes (Cualquier usuario autenticado) */}
       <Route element={<ProtectedRoute />}>
         <Route element={<MainLayout />}>
           <Route path="/feed" element={<FeedPage />} />
@@ -32,14 +29,12 @@ export const AppRoutes: React.FC = () => {
         </Route>
       </Route>
 
-      {/* Rutas Privadas de Administración (Solo Administrador) */}
       <Route element={<ProtectedRoute allowedRoles={['Administrador']} />}>
         <Route element={<MainLayout />}>
           <Route path="/admin" element={<AdminPage />} />
         </Route>
       </Route>
 
-      {/* Ruta 404 - No Encontrado */}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

@@ -43,7 +43,6 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onLike, onReport, onDe
 
   return (
     <div className="post-card glass-card">
-      {/* Header */}
       <div className="post-header">
         <div className="post-user-info">
           <img 
@@ -71,7 +70,6 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onLike, onReport, onDe
         </div>
       </div>
 
-      {/* Content */}
       <div className="post-content-area">
         {post.type === 'photo' && post.contentUrl && (
           <img src={post.contentUrl} alt={post.caption} className="post-media" loading="lazy" />
@@ -95,7 +93,6 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onLike, onReport, onDe
         )}
       </div>
 
-      {/* Footer Info / Interactions */}
       <div className="post-footer">
         <div className="interaction-bar">
           <button 
@@ -134,7 +131,6 @@ export const PostCard: React.FC<PostCardProps> = ({ post, onLike, onReport, onDe
         </div>
       </div>
 
-      {/* Report Modal */}
       {showReportModal && (
         <div className="modal-backdrop">
           <div className="modal-content glass-card">

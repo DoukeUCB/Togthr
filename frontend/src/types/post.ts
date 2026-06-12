@@ -5,12 +5,12 @@ export interface Post {
   userFullName: string;
   userAvatarUrl?: string;
   type: 'photo' | 'video' | 'code';
-  contentUrl?: string; // URL for photo or video
-  codeContent?: string; // Code snippet text
-  codeLanguage?: string; // e.g. javascript, python, css, typescript
+  contentUrl?: string;
+  codeContent?: string;
+  codeLanguage?: string;
   caption: string;
-  likes: string[]; // array of userIds
-  reports: string[]; // array of userIds who reported this post
+  likes: string[];
+  reports: string[];
   createdAt: string;
   commentsCount: number;
 }

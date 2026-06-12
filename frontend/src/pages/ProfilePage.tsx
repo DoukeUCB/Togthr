@@ -4,10 +4,11 @@ import { useAuth } from '../context/AuthContext';
 import { useSEO } from '../hooks/useSEO';
 import { postService } from '../services/postService';
 import { userService } from '../services/userService';
+import { uploadService } from '../services/uploadService';
 import type { User } from '../types/auth';
 import type { Post } from '../types/post';
 import { PostCard } from '../components/PostCard';
-import { Settings, Grid, Heart, AlertCircle, Code } from 'lucide-react';
+import { Settings, Grid, Heart, AlertCircle, Code, Camera, Play } from 'lucide-react';
 import './ProfilePage.css';
 
 export const ProfilePage: React.FC = () => {
@@ -20,11 +21,9 @@ export const ProfilePage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   
-  // Modals & Forms
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
   
-  // Profile Edit Form State
   const [editForm, setEditForm] = useState({
     username: '',
     fullName: '',
@@ -33,6 +32,8 @@ export const ProfilePage: React.FC = () => {
     password: '',
     confirmPassword: '',
   });
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string>('');
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -62,7 +63,6 @@ export const ProfilePage: React.FC = () => {
 
       setProfileUser(targetUser);
 
-      // Initialize form fields for editing
       setEditForm({
         username: targetUser.username || '',
         fullName: targetUser.fullName || '',
@@ -72,7 +72,6 @@ export const ProfilePage: React.FC = () => {
         confirmPassword: '',
       });
 
-      // Fetch user's posts
       const posts = await postService.getUserPosts(targetUserId);
       setUserPosts(posts.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
     } catch (err: any) {
@@ -87,11 +86,28 @@ export const ProfilePage: React.FC = () => {
     loadProfile();
   }, [userId, currentUser]);
 
+  const handleOpenEditModal = () => {
+    if (profileUser) {
+      setEditForm({
+        username: profileUser.username || '',
+        fullName: profileUser.fullName || '',
+        bio: profileUser.bio || '',
+        avatarUrl: profileUser.avatarUrl || '',
+        password: '',
+        confirmPassword: '',
+      });
+      setAvatarPreview(profileUser.avatarUrl || '');
+      setAvatarFile(null);
+      setFormErrors({});
+      setFormError(null);
+      setShowEditModal(true);
+    }
+  };
+
   const handleEditProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
     
-    // Validations
     const errors: Record<string, string> = {};
     if (!editForm.username.trim()) errors.username = 'El nombre de usuario es obligatorio.';
     if (!editForm.fullName.trim()) errors.fullName = 'El nombre completo es obligatorio.';
@@ -109,11 +125,22 @@ export const ProfilePage: React.FC = () => {
 
     setFormSubmitting(true);
     try {
+      let finalAvatarUrl = editForm.avatarUrl;
+      if (avatarFile) {
+        try {
+          finalAvatarUrl = await uploadService.uploadFile(avatarFile);
+        } catch (uploadErr: any) {
+          setFormError(uploadErr.response?.data?.message || 'Error al subir la foto de perfil al almacenamiento.');
+          setFormSubmitting(false);
+          return;
+        }
+      }
+
       const updateData: Partial<User> & { password?: string } = {
         username: editForm.username,
         fullName: editForm.fullName,
         bio: editForm.bio,
-        avatarUrl: editForm.avatarUrl,
+        avatarUrl: finalAvatarUrl,
       };
       
       if (editForm.password) {
@@ -122,7 +149,6 @@ export const ProfilePage: React.FC = () => {
 
       await updateProfile(updateData);
       setShowEditModal(false);
-      // Reload profile
       await loadProfile();
     } catch (err: any) {
       setFormError(err.response?.data?.message || 'Error al actualizar el perfil.');
@@ -143,7 +169,6 @@ export const ProfilePage: React.FC = () => {
     }
   };
 
-  // Card interaction helpers inside the Modal
   const handleLike = async (postId: string) => {
     try {
       const updatedPost = await postService.toggleLike(postId);
@@ -202,7 +227,6 @@ export const ProfilePage: React.FC = () => {
 
   return (
     <div className="profile-container page-fade">
-      {/* Header Perfil */}
       <div className="profile-header glass-card">
         <div className="profile-avatar-container">
           <img 
@@ -217,7 +241,7 @@ export const ProfilePage: React.FC = () => {
             <div className="profile-action-buttons">
               {isOwnProfile ? (
                 <>
-                  <button className="btn btn-secondary btn-sm" onClick={() => setShowEditModal(true)}>
+                  <button className="btn btn-secondary btn-sm" onClick={handleOpenEditModal}>
                     <Settings size={16} /> Editar Perfil
                   </button>
                   <button className="btn btn-danger btn-sm" onClick={handleDeleteAccount}>
@@ -247,7 +271,6 @@ export const ProfilePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Grid de Publicaciones */}
       <div className="profile-posts-section">
         <div className="posts-tab-header">
           <Grid size={18} />
@@ -272,7 +295,9 @@ export const ProfilePage: React.FC = () => {
                 {post.type === 'video' && (
                   <div className="video-thumbnail-container">
                     <video src={post.contentUrl} className="grid-media" />
-                    <span className="video-badge">▶</span>
+                    <span className="video-badge">
+                      <Play size={14} fill="currentColor" />
+                    </span>
                   </div>
                 )}
                 {post.type === 'code' && (
@@ -290,7 +315,6 @@ export const ProfilePage: React.FC = () => {
         )}
       </div>
 
-      {/* Edit Profile Modal */}
       {showEditModal && (
         <div className="modal-backdrop">
           <div className="modal-content glass-card scrollable-form">
@@ -335,16 +359,40 @@ export const ProfilePage: React.FC = () => {
                 {formErrors.fullName && <span className="form-error">{formErrors.fullName}</span>}
               </div>
 
-              <div className="form-group">
-                <label className="form-label" htmlFor="edit-avatarurl">URL de Foto de Perfil</label>
-                <input
-                  id="edit-avatarurl"
-                  type="text"
-                  className="form-input"
-                  value={editForm.avatarUrl}
-                  onChange={(e) => setEditForm(prev => ({ ...prev, avatarUrl: e.target.value }))}
-                  placeholder="https://..."
-                />
+              <div className="form-group avatar-upload-group text-center">
+                <label className="form-label text-center">Foto de perfil</label>
+                <div className="avatar-picker-wrapper">
+                  {avatarPreview ? (
+                    <img src={avatarPreview} alt="Avatar Vista Previa" className="avatar-preview-circle" />
+                  ) : (
+                    <div className="avatar-placeholder-circle">
+                      <Camera size={24} />
+                    </div>
+                  )}
+                  <input
+                    id="avatar-file-input"
+                    type="file"
+                    accept="image/*"
+                    className="avatar-file-input-hidden"
+                    onChange={(e) => {
+                      if (e.target.files && e.target.files[0]) {
+                        const file = e.target.files[0];
+                        setAvatarFile(file);
+                        setAvatarPreview(URL.createObjectURL(file));
+                      }
+                    }}
+                    disabled={formSubmitting}
+                    style={{ display: 'none' }}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm select-avatar-btn"
+                    onClick={() => document.getElementById('avatar-file-input')?.click()}
+                    disabled={formSubmitting}
+                  >
+                    Seleccionar foto
+                  </button>
+                </div>
               </div>
 
               <div className="form-group">
@@ -406,7 +454,6 @@ export const ProfilePage: React.FC = () => {
         </div>
       )}
 
-      {/* Post Modal View */}
       {selectedPost && (
         <div className="modal-backdrop post-modal-backdrop" onClick={() => setSelectedPost(null)}>
           <div className="post-modal-content" onClick={(e) => e.stopPropagation()}>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSEO } from '../hooks/useSEO';
@@ -6,8 +6,14 @@ import { Code, LogIn, AlertCircle } from 'lucide-react';
 import './AuthPage.css';
 
 export const LoginPage: React.FC = () => {
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (user) {
+      navigate('/feed');
+    }
+  }, [user, navigate]);
   
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -70,7 +76,6 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="auth-page-container page-fade">
-      {/* Branding side */}
       <div className="auth-brand-side">
         <div className="brand-overlay"></div>
         <div className="brand-content">
@@ -82,7 +87,6 @@ export const LoginPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Form side */}
       <div className="auth-form-side">
         <div className="auth-form-card glass-card">
           <div className="form-header">

@@ -22,17 +22,14 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles, ch
     );
   }
 
-  // Si no hay token o no hay usuario, redirigir al login
   if (!token || !user) {
     return <Navigate to="/login" replace />;
   }
 
-  // Si el usuario está suspendido, no permitirle acceder a ninguna ruta privada
   if (user.isSuspended) {
     return <Navigate to="/unauthorized?reason=suspended" replace />;
   }
 
-  // Si hay roles permitidos definidos y el rol del usuario no coincide, redirigir a no autorizado
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     return <Navigate to="/unauthorized" replace />;
   }

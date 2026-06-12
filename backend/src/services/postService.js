@@ -24,11 +24,9 @@ export const mapPostResponse = (post) => {
 
 export const postService = {
   async getAllPosts() {
-    // Buscar todos los IDs de usuarios activos (no suspendidos)
     const activeUsers = await User.find({ isSuspended: false }).select('_id');
     const activeUserIds = activeUsers.map(u => u._id);
 
-    // Filtrar posts que pertenecen a usuarios activos
     const posts = await Post.find({ userId: { $in: activeUserIds } })
       .populate('userId', 'username fullName avatarUrl')
       .sort({ createdAt: -1 });
@@ -73,7 +71,6 @@ export const postService = {
       throw new Error('Publicación no encontrada');
     }
 
-    // Verificar propiedad
     if (post.userId.toString() !== userId.toString()) {
       throw new Error('No tienes permisos para modificar esta publicación');
     }
@@ -95,7 +92,6 @@ export const postService = {
       throw new Error('Publicación no encontrada');
     }
 
-    // El dueño o un Administrador pueden eliminar el post
     const isOwner = post.userId.toString() === user.id.toString();
     const isAdmin = user.role === 'Administrador';
 
@@ -114,10 +110,8 @@ export const postService = {
 
     const likeIndex = post.likes.indexOf(userId);
     if (likeIndex > -1) {
-      // Remover el like (unlike)
       post.likes.splice(likeIndex, 1);
     } else {
-      // Agregar el like
       post.likes.push(userId);
     }
 
@@ -132,13 +126,11 @@ export const postService = {
       throw new Error('Publicación no encontrada');
     }
 
-    // Evitar reportes duplicados de la misma persona
     const alreadyReported = post.reports.some(r => r.reportedBy.toString() === userId.toString());
     if (alreadyReported) {
       throw new Error('Ya has reportado esta publicación');
     }
 
-    // El autor del post no puede reportarse a sí mismo
     if (post.userId.toString() === userId.toString()) {
       throw new Error('No puedes reportar tu propia publicación');
     }

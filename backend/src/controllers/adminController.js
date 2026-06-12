@@ -35,3 +35,12 @@ export const deleteReportedPost = async (req, res) => {
     res.status(400).json({ message: error.message });
   }
 };
+
+export const unsuspendUser = async (req, res) => {
+  try {
+    const unsuspended = await adminService.unsuspendUser(req.params.userId);
+    res.status(200).json(unsuspended);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};

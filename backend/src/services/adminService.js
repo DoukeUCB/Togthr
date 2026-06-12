@@ -26,12 +26,10 @@ export const adminService = {
       throw new Error('El usuario ya está suspendido');
     }
 
-    // Obtener todos los posts del usuario para verificar la regla de negocio
     const userPosts = await Post.find({ userId });
     const reportedPostsCount = userPosts.filter(post => post.reports && post.reports.length > 0).length;
     const totalReports = userPosts.reduce((sum, post) => sum + (post.reports?.length || 0), 0);
 
-    // Regla de Negocio: 10 reportes acumulados en más de 2 posts (es decir, >= 3 posts)
     const isEligible = totalReports >= 10 && reportedPostsCount > 2;
 
     if (!isEligible) {
@@ -40,7 +38,6 @@ export const adminService = {
       );
     }
 
-    // Borrado lógico
     user.isSuspended = true;
     await user.save();
 
@@ -50,8 +47,26 @@ export const adminService = {
     return suspendedUser;
   },
 
+  async unsuspendUser(userId) {
+    const user = await User.findById(userId);
+    if (!user) {
+      throw new Error('Usuario no encontrado');
+    }
+
+    if (!user.isSuspended) {
+      throw new Error('El usuario no está suspendido');
+    }
+
+    user.isSuspended = false;
+    await user.save();
+
+    const unsuspendedUser = user.toObject();
+    unsuspendedUser.id = unsuspendedUser._id.toString();
+    delete unsuspendedUser.password;
+    return unsuspendedUser;
+  },
+
   async getReportedPosts() {
-    // Buscar posts que tengan al menos 1 reporte
     const posts = await Post.find({ 'reports.0': { $exists: true } })
       .populate('userId', 'username fullName avatarUrl')
       .sort({ createdAt: -1 });

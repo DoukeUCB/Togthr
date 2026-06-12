@@ -16,10 +16,8 @@ import protect from '../middleware/authMiddleware.js';
 const router = express.Router();
 const upload = multer({ storage: multer.memoryStorage() });
 
-// Ruta de subida de archivos (Fotos/Videos) a Cloudflare R2
 router.post('/upload', protect, upload.single('file'), uploadFileController);
 
-// Rutas de posts (Todas requieren autenticación JWT)
 router.route('/')
   .get(protect, getAllPosts)
   .post(protect, createPost);

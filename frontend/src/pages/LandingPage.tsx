@@ -24,11 +24,9 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="landing-container page-fade">
-      {/* Background Gradients */}
       <div className="gradient-sphere sphere-1"></div>
       <div className="gradient-sphere sphere-2"></div>
 
-      {/* Header */}
       <header className="landing-header">
         <div className="landing-logo">
           <Code size={30} className="logo-icon" />
@@ -39,7 +37,6 @@ export const LandingPage: React.FC = () => {
         </button>
       </header>
 
-      {/* Hero Section */}
       <main className="landing-hero">
         <h1 className="hero-title">
           Donde las <span>Imágenes</span>, el <span>Video</span> y el <span>Código</span> se conectan.
@@ -57,7 +54,6 @@ export const LandingPage: React.FC = () => {
           </button>
         </div>
 
-        {/* Feature grid */}
         <section className="features-grid">
           <div className="feature-card glass-card">
             <div className="feature-icon-wrapper photo-gradient">
@@ -85,9 +81,8 @@ export const LandingPage: React.FC = () => {
         </section>
       </main>
 
-      {/* Footer */}
       <footer className="landing-footer">
-        <p>&copy; {new Date().getFullYear()} Togthr. Proyecto Final de Tecnologías Web. Hecho con ❤️ y React.</p>
+        <p>&copy; {new Date().getFullYear()} Togthr. Proyecto Final de Tecnologías Web. Hecho con React.</p>
       </footer>
     </div>
   );

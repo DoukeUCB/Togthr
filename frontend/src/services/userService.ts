@@ -17,7 +17,6 @@ export const userService = {
     return response.data;
   },
 
-  // Admin Actions
   async getAllUsers(): Promise<User[]> {
     const response = await apiClient.get<User[]>('/admin/users');
     return response.data;
@@ -25,6 +24,11 @@ export const userService = {
 
   async suspendUser(userId: string): Promise<User> {
     const response = await apiClient.post<User>(`/admin/users/${userId}/suspend`);
+    return response.data;
+  },
+
+  async unsuspendUser(userId: string): Promise<User> {
+    const response = await apiClient.post<User>(`/admin/users/${userId}/unsuspend`);
     return response.data;
   },
 

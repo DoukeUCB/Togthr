@@ -60,7 +60,6 @@ export const CreatePost: React.FC = () => {
 
     let finalContentUrl = contentUrl;
 
-    // Si hay un archivo local seleccionado, subirlo primero
     if ((type === 'photo' || type === 'video') && file) {
       try {
         finalContentUrl = await uploadService.uploadFile(file);
@@ -120,7 +119,6 @@ export const CreatePost: React.FC = () => {
           </div>
         )}
 
-        {/* Post Type Selector */}
         <div className="type-selector-tabs">
           <button 
             type="button" 
@@ -149,7 +147,6 @@ export const CreatePost: React.FC = () => {
         </div>
 
         <form onSubmit={handleSubmit} noValidate>
-          {/* Media File Upload */}
           {(type === 'photo' || type === 'video') && (
             <div className="form-group">
               <label className="form-label" htmlFor="media-file">
@@ -164,7 +161,6 @@ export const CreatePost: React.FC = () => {
                   if (e.target.files && e.target.files[0]) {
                     const selectedFile = e.target.files[0];
                     setFile(selectedFile);
-                    // Vista previa local usando object URL
                     const objectUrl = URL.createObjectURL(selectedFile);
                     setContentUrl(objectUrl);
                     if (errors.contentUrl) setErrors(prev => ({ ...prev, contentUrl: '' }));
@@ -174,7 +170,6 @@ export const CreatePost: React.FC = () => {
               />
               {errors.contentUrl && <span className="form-error">{errors.contentUrl}</span>}
 
-              {/* Preview Box */}
               {contentUrl && (
                 <div className="preview-container">
                   <span className="preview-label">Vista previa:</span>
@@ -192,7 +187,6 @@ export const CreatePost: React.FC = () => {
             </div>
           )}
 
-          {/* Code Inputs */}
           {type === 'code' && (
             <>
               <div className="form-group">
@@ -234,7 +228,6 @@ export const CreatePost: React.FC = () => {
             </>
           )}
 
-          {/* Description / Caption */}
           <div className="form-group">
             <label className="form-label" htmlFor="caption">Descripción de la publicación</label>
             <textarea

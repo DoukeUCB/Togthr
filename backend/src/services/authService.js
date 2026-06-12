@@ -12,7 +12,6 @@ export const authService = {
   async register(data) {
     const { username, email, fullName, password, role, avatarUrl } = data;
 
-    // Verificar si ya existe usuario con ese username o email
     const userExists = await User.findOne({ $or: [{ email }, { username }] });
     if (userExists) {
       const field = userExists.email === email ? 'correo electrónico' : 'nombre de usuario';
@@ -30,7 +29,6 @@ export const authService = {
 
     const token = generateToken(user._id);
 
-    // Retornar información sin contraseña
     const userResponse = user.toObject();
     userResponse.id = userResponse._id.toString();
     delete userResponse.password;
@@ -39,18 +37,15 @@ export const authService = {
   },
 
   async login(email, password) {
-    // Buscar usuario
     const user = await User.findOne({ email });
     if (!user) {
       throw new Error('Credenciales inválidas. Por favor, verifica tu correo y contraseña.');
     }
 
-    // Verificar si está suspendido (borrado lógico)
     if (user.isSuspended) {
       throw new Error('Esta cuenta ha sido suspendida por violar las normas de la comunidad.');
     }
 
-    // Validar contraseña
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
       throw new Error('Credenciales inválidas. Por favor, verifica tu correo y contraseña.');
@@ -81,7 +76,6 @@ export const authService = {
       throw new Error('Usuario no encontrado.');
     }
 
-    // Validar unicidad si cambia el nombre de usuario
     if (updateData.username && updateData.username !== user.username) {
       const usernameExists = await User.findOne({ username: updateData.username.toLowerCase() });
       if (usernameExists) {
@@ -94,7 +88,6 @@ export const authService = {
     if (updateData.bio !== undefined) user.bio = updateData.bio;
     if (updateData.avatarUrl !== undefined) user.avatarUrl = updateData.avatarUrl;
     
-    // Si se proporciona contraseña, se cambia y se gatillará el hash en el save()
     if (updateData.password) {
       user.password = updateData.password;
     }
@@ -113,10 +106,7 @@ export const authService = {
       throw new Error('Usuario no encontrado.');
     }
 
-    // Eliminación física del usuario (CRUD Cuenta)
     await User.findByIdAndDelete(userId);
-
-    // Eliminación en cascada de sus posts
     await Post.deleteMany({ userId });
   }
 };

@@ -9,10 +9,8 @@ interface SEOProps {
 
 export const useSEO = ({ title, description, ogImage, ogType = 'website' }: SEOProps) => {
   useEffect(() => {
-    // Actualizar el título del documento
     document.title = `${title} | Togthr`;
 
-    // Actualizar o crear Meta Description
     let metaDescription = document.querySelector('meta[name="description"]');
     if (!metaDescription) {
       metaDescription = document.createElement('meta');
@@ -21,7 +19,6 @@ export const useSEO = ({ title, description, ogImage, ogType = 'website' }: SEOP
     }
     metaDescription.setAttribute('content', description);
 
-    // Actualizar o crear Open Graph Title
     let ogTitle = document.querySelector('meta[property="og:title"]');
     if (!ogTitle) {
       ogTitle = document.createElement('meta');
@@ -30,7 +27,6 @@ export const useSEO = ({ title, description, ogImage, ogType = 'website' }: SEOP
     }
     ogTitle.setAttribute('content', `${title} | Togthr`);
 
-    // Actualizar o crear Open Graph Description
     let ogDesc = document.querySelector('meta[property="og:description"]');
     if (!ogDesc) {
       ogDesc = document.createElement('meta');
@@ -39,7 +35,6 @@ export const useSEO = ({ title, description, ogImage, ogType = 'website' }: SEOP
     }
     ogDesc.setAttribute('content', description);
 
-    // Actualizar o crear Open Graph Type
     let ogTypeMeta = document.querySelector('meta[property="og:type"]');
     if (!ogTypeMeta) {
       ogTypeMeta = document.createElement('meta');
@@ -48,7 +43,6 @@ export const useSEO = ({ title, description, ogImage, ogType = 'website' }: SEOP
     }
     ogTypeMeta.setAttribute('content', ogType);
 
-    // Actualizar o crear Open Graph Image
     if (ogImage) {
       let ogImg = document.querySelector('meta[property="og:image"]');
       if (!ogImg) {
